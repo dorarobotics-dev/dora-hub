@@ -1,0 +1,36 @@
+frames:
+  dictionary: ../../node-hub/dora-frame-transform/tests/fixtures/frames.yml
+  extrinsics: ../../node-hub/dora-frame-transform/tests/fixtures/extrinsics.yml
+
+nodes:
+  - id: sample
+    path: source.py
+    inputs: {diag: ft/diag}
+    outputs: [cloud, pose]
+    output_types:
+      cloud: "std/media/v1/PointCloud[fields=xyzi]"
+      pose: std/math/v1/Pose
+    output_frames: {cloud: rslidar, pose: odom}
+    env: {SEND_POSE: "1"}
+
+  - id: ft
+    path: dora-frame-transform
+    inputs: {cloud: sample/cloud, pose: sample/pose}
+    outputs: [cloud, diag]
+    input_types:
+      cloud: "std/media/v1/PointCloud[fields=xyzi]"
+      pose: std/math/v1/Pose
+    output_types:
+      cloud: "std/media/v1/PointCloud[fields=xyzi]"
+    input_frames: {cloud: any}
+    output_frames: {cloud: "env:TARGET_FRAME", diag: none}
+    env:
+      TARGET_FRAME: odom
+      DORA_FRAMES: ../../node-hub/dora-frame-transform/tests/fixtures/frames.yml
+      DORA_EXTRINSICS: ../../node-hub/dora-frame-transform/tests/fixtures/extrinsics.yml
+      DIAG_EVERY: "1"
+
+  - id: check
+    path: check.py
+    inputs: {cloud: ft/cloud, diag: ft/diag}
+    env: {EXPECTED_FRAME: odom}

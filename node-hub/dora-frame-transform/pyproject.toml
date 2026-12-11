@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dora-frame-transform"
+version = "0.1.0"
+description = "Transform a point cloud into a target frame, statically or composed with a pose."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "dora-rs>=1.1.0",
+  "dora-pose-tree>=0.1.0,<0.2",
+  "numpy>=1.24",
+  "pyarrow>=14.0.1",
+  "ruamel.yaml>=0.18",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.1.1", "ruff>=0.9.1", "pyyaml>=6.0"]
+
+[project.scripts]
+dora-frame-transform = "dora_frame_transform.main:main"
+
+[tool.setuptools.packages.find]
+include = ["dora_frame_transform*"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["build"]
+
+[tool.ruff.lint]
+extend-select = ["D", "UP", "PERF", "RET", "RSE", "NPY", "N", "I"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D"]
+"dora_frame_transform/core.py" = ["TRY004"] # Invalid wire values use the existing ValueError path.

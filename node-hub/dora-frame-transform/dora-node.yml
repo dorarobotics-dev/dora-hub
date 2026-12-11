@@ -1,0 +1,32 @@
+apiVersion: 1
+name: dora-frame-transform
+namespace: dora-rs
+description: Transform a point cloud into a target frame, statically or composed with a pose.
+categories: [transform]
+keywords: [frames, tf, point-cloud]
+runtime: python
+entrypoint: dora-frame-transform
+build: pip install .
+dora: ">=1.1.0"
+inputs:
+  cloud:
+    required: true
+    type: "std/media/v1/PointCloud[fields=xyzi]"
+    description: Points in any frame named by frame_id.
+  pose:
+    required: false
+    type: std/math/v1/Pose
+    description: The pose for the one dynamic edge on the route (child_frame in metadata).
+outputs:
+  cloud:
+    type: "std/media/v1/PointCloud[fields=xyzi]"
+    description: Points in TARGET_FRAME with the capture stamp, source and output sequence.
+  diag:
+    description: JSON counters as UInt8 with a diagnostic header in frame none.
+# DORA_FRAMES and DORA_EXTRINSICS are required too, but manifests may not declare DORA_* env
+# (see docs/contract-core/feasibility.md, Friction); the dataflow sets them.
+env:
+  TARGET_FRAME: {type: string, description: Frame to transform into.}
+  POINT_FIELDS: {type: string, default: xyzi, description: Packed point layout (xyzi or xyz).}
+  DIAG_EVERY: {type: string, default: "10", description: Clouds between diag messages.}
+  NODE_ID: {type: string, description: Override the dataflow node ID used as the diagnostic source.}
